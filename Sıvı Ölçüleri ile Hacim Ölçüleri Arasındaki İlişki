@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Katıl-Uygula-Keşfet 7: Sıvı Ölçüleri ve Hacim İlişkisi (1 dm³ = 1 L)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f7fb;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* Özel kaydırma çubuğu */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* 3B Sahne konteyneri */
+    #scene-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 380px;
+      touch-action: none;
+      cursor: grab;
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, #eef4fa 65%, #e2ebf5 100%);
+    }
+    #scene-container:active {
+      cursor: grabbing;
+    }
+
+    /* 3B üzerindeki 2B etiketler */
+    .label-3d {
+      position: absolute;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.2s ease;
+      z-index: 15;
+      white-space: nowrap;
+    }
+
+    /* Ders kitabı pembe-macenta vurgusu */
+    .bg-magenta-badge {
+      background: linear-gradient(135deg, #d90b7a 0%, #b50765 100%);
+    }
+
+    /* Bilgi kutusu stili */
+    .info-box-card {
+      background: linear-gradient(135deg, #fdf8f0 0%, #f8efe0 100%);
+      border: 2px solid #d4b483;
+    }
+
+    /* Özel range slider */
+    input[type="range"] {
+      accent-color: #0284c7;
+    }
+
+    /* Hafif nabız animasyonu */
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Üst Başlık Çubuğu -->
+  <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Sol: Etkinlik Rozeti ve Başlık -->
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="bg-magenta-badge text-white text-xs sm:text-sm font-extrabold tracking-wide px-3.5 py-1.5 rounded-full shadow-sm">
+          KATIL-UYGULA-KEŞFET 7
+        </span>
+        <div>
+          <h1 class="text-sm sm:text-base lg:text-lg font-bold text-slate-800 leading-tight">
+            Sıvı Ölçüleri ile Hacim Ölçüleri Arasındaki İlişki
+          </h1>
+          <p class="text-xs text-slate-500 hidden sm:block">
+            1 dm³ = 1 L Etkileşimli 3B Matematik Laboratuvarı
+          </p>
+        </div>
+      </div>
+
+      <!-- Sağ: Mod Geçişi -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button id="btn-mode-guided" onclick="setAppMode('guided')"
+          class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-pink-700 shadow-sm">
+          Adım Adım Etkinlik
+        </button>
+        <button id="btn-mode-free" onclick="setAppMode('free')"
+          class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-800">
+          Serbest Laboratuvar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ana İçerik Alanı -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+    <!-- SOL / ORTA: 3B SAHNE PANELİ -->
+    <section class="lg:col-span-7 xl:col-span-8 flex flex-col bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden relative min-h-[460px] lg:min-h-[640px]">
+
+      <!-- 3B Canvas Alanı -->
+      <div id="scene-container" class="flex-1 w-full h-full">
+        <!-- 2B Projeksiyonlu Ölçüm Etiketleri -->
+        <div id="label-a" class="label-3d hidden bg-amber-400 text-slate-900 font-bold text-xs px-2.5 py-1 rounded-full shadow-md border border-amber-600"></div>
+        <div id="label-b" class="label-3d hidden bg-amber-400 text-slate-900 font-bold text-xs px-2.5 py-1 rounded-full shadow-md border border-amber-600"></div>
+        <div id="label-c" class="label-3d hidden bg-amber-400 text-slate-900 font-bold text-xs px-2.5 py-1 rounded-full shadow-md border border-amber-600"></div>
+        <div id="label-bottle" class="label-3d bg-sky-600/90 text-white font-bold text-[11px] px-2 py-0.5 rounded-full shadow">1 L</div>
+
+        <!-- Üst Sol Bilgi Kartı (Canlı Durum) -->
+        <div class="absolute top-3 left-3 z-20 flex flex-col gap-2 max-w-[240px] sm:max-w-[270px] pointer-events-none">
+          <div class="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-xl p-2.5 shadow-sm pointer-events-auto">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span id="hud-container-name" class="text-xs font-bold text-slate-800 truncate">Saklama Kabı</span>
+              <span id="hud-volume-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">? dm³</span>
+            </div>
+            <!-- Doluluk Çubuğu -->
+            <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden mb-1">
+              <div id="hud-fill-bar" class="bg-gradient-to-r from-sky-400 to-blue-600 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-medium text-slate-600">
+              <span>Dolan: <strong id="hud-poured" class="text-sky-700">0 L</strong></span>
+              <span id="hud-bottle-status" class="text-slate-500">Şişe: 1 L</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Üst Sağ 3B Kamera ve Izgara Kontrolleri -->
+        <div class="absolute top-3 right-3 z-20 flex flex-col gap-1.5">
+          <div class="flex items-center gap-1 bg-white/90 backdrop-blur-md p-1 rounded-xl border border-slate-200 shadow-sm">
+            <button onclick="zoomCamera(-1.1)" title="Yakınlaştır"
+              class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-700 font-bold text-base transition">+</button>
+            <button onclick="zoomCamera(1.1)" title="Uzaklaştır"
+              class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-700 font-bold text-base transition">−</button>
+            <button onclick="resetCamera()" title="Kamerayı Sıfırla"
+              class="px-2 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">Sıfırla</button>
+          </div>
+          <button id="btn-toggle-grid" onclick="toggleUnitGrid()"
+            class="bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-300 transition flex items-center justify-center gap-1.5">
+            <span id="grid-dot" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+            1 dm³ Küp Izgarası
+          </button>
+        </div>
+
+        <!-- Geri Bildirim Mesaj Kutusu (Toast) -->
+        <div id="scene-toast" class="absolute bottom-20 left-1/2 -translate-x-1/2 z-20 hidden px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg border transition-all">
+        </div>
+
+        <!-- Alt Kontrol Çubuğu (Su Dökme / Boşaltma) -->
+        <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[94%] sm:w-auto flex flex-wrap items-center justify-center gap-2 bg-white/95 backdrop-blur-md px-3 py-2 rounded-2xl border border-slate-200 shadow-md">
+          <button id="btn-pour-one" onclick="startPour(false)"
+            class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+            1 L Su Dök
+          </button>
+          <button id="btn-pour-all" onclick="startPourAll()"
+            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold text-xs sm:text-sm shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed">
+            Tamamını Doldur
+          </button>
+          <button id="btn-empty" onclick="emptyContainer()"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-semibold text-xs sm:text-sm border border-slate-300 transition disabled:opacity-50">
+            Kabı Boşalt
+          </button>
+        </div>
+      </div>
+
+      <!-- Alt İpucu Çubuğu -->
+      <div class="bg-slate-50 border-t border-slate-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+        <span>🖱️ Döndürmek için sürükleyin • Yakınlaştırmak için kaydırın • Şişeye tıklayarak su dökebilirsiniz</span>
+        <span id="hint-unit-info" class="font-semibold text-sky-700">1 dm = 10 cm</span>
+      </div>
+    </section>
+
+    <!-- SAĞ: ETKİNLİK / LABORATUVAR KONTROL PANELİ -->
+    <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4 max-h-[none] lg:max-h-[760px] lg:overflow-y-auto pr-0.5">
+
+      <!-- ========================================================= -->
+      <!-- MOD 1: ADIM ADIM ETKİNLİK PANELİ                          -->
+      <!-- ========================================================= -->
+      <div id="panel-guided" class="flex flex-col gap-4">
+
+        <!-- Adım Göstergesi (Stepper) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
+          <div class="grid grid-cols-3 gap-2">
+            <button id="step-tab-1" onclick="goToStep(1)"
+              class="flex flex-col items-center p-2 rounded-xl border-2 border-pink-600 bg-pink-50 text-pink-800 transition">
+              <span class="text-[11px] font-extrabold uppercase">Adım 1 (a)</span>
+              <span class="text-xs font-semibold mt-0.5">Ölç &amp; Hesapla</span>
+            </button>
+            <button id="step-tab-2" onclick="goToStep(2)"
+              class="flex flex-col items-center p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">
+              <span class="text-[11px] font-extrabold uppercase">Adım 2 (b)</span>
+              <span class="text-xs font-semibold mt-0.5">Tahmin &amp; Doldur</span>
+            </button>
+            <button id="step-tab-3" onclick="goToStep(3)"
+              class="flex flex-col items-center p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition">
+              <span class="text-[11px] font-extrabold uppercase">Adım 3 (c)</span>
+              <span class="text-xs font-semibold mt-0.5">Keşfet</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ADIM 1 (a): ÖLÇ VE HACMİ HESAPLA -->
+        <div id="step-content-1" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3.5">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-pink-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">a</span>
+            <p class="text-sm text-slate-700 leading-snug">
+              <strong>Kabın ayrıt uzunluklarını</strong> cetvel ile <strong>dm</strong> cinsinden ölçerek hacmini hesaplayınız.
+            </p>
+          </div>
+
+          <!-- Kap Seçici (Hızlı Değiştir) -->
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Deney Kabı Seçimi:</label>
+            <select id="guided-preset-select" onchange="selectPreset(this.value)"
+              class="w-full text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-500">
+              <option value="saklama" selected>Saklama Kabı (3 × 2 × 1 dm)</option>
+              <option value="birim">Birim Küp (1 × 1 × 1 dm)</option>
+              <option value="akvaryum">Küçük Akvaryum (2 × 1 × 2 dm)</option>
+              <option value="buyuk">Büyük Kutu (3 × 2 × 2 dm)</option>
+            </select>
+          </div>
+
+          <!-- Cetvelle Ölçüm Butonları -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-slate-600">Cetvelle Ayrıtları Ölç:</span>
+              <button onclick="measureAllEdges()" class="text-xs font-semibold text-sky-600 hover:underline">Hepsini Ölç</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button id="btn-measure-a" onclick="measureEdge('a')"
+                class="p-2.5 rounded-xl border-2 border-slate-200 hover:border-amber-400 bg-slate-50 flex flex-col items-center transition">
+                <span class="text-[11px] font-semibold text-slate-500">Uzunluk (a)</span>
+                <span id="val-measure-a" class="text-sm font-extrabold text-slate-800 mt-0.5">? dm</span>
+              </button>
+              <button id="btn-measure-b" onclick="measureEdge('b')"
+                class="p-2.5 rounded-xl border-2 border-slate-200 hover:border-amber-400 bg-slate-50 flex flex-col items-center transition">
+                <span class="text-[11px] font-semibold text-slate-500">Genişlik (b)</span>
+                <span id="val-measure-b" class="text-sm font-extrabold text-slate-800 mt-0.5">? dm</span>
+              </button>
+              <button id="btn-measure-c" onclick="measureEdge('c')"
+                class="p-2.5 rounded-xl border-2 border-slate-200 hover:border-amber-400 bg-slate-50 flex flex-col items-center transition">
+                <span class="text-[11px] font-semibold text-slate-500">Yükseklik (c)</span>
+                <span id="val-measure-c" class="text-sm font-extrabold text-slate-800 mt-0.5">? dm</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hacim Hesaplama Kutusu -->
+          <div id="volume-calc-box" class="bg-sky-50/70 rounded-xl p-3 border border-sky-200">
+            <div class="text-xs font-bold text-sky-900 mb-2">Hacim Hesaplama (a × b × c):</div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="formula-preview" class="text-sm font-bold text-slate-700 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
+                ? × ? × ? =
+              </span>
+              <div class="flex items-center gap-1 flex-1 min-w-[110px]">
+                <input id="input-volume" type="text" inputmode="decimal" placeholder="Hacim"
+                  class="w-full px-3 py-1.5 text-sm font-bold rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500 bg-white" />
+                <span class="text-xs font-bold text-slate-600">dm³</span>
+              </div>
+              <button onclick="checkVolumeAnswer()"
+                class="px-3.5 py-1.5 rounded-lg bg-pink-600 hover:bg-pink-700 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+                Kontrol Et
+              </button>
+            </div>
+            <div id="volume-feedback" class="hidden mt-2 text-xs font-semibold p-2 rounded-lg"></div>
+          </div>
+
+          <button id="btn-next-step2" onclick="goToStep(2)"
+            class="hidden w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
+            Adım 2'ye Geç (Tahmin ve Doldurma) →
+          </button>
+        </div>
+
+        <!-- ADIM 2 (b): TAHMİN ET, DOLDUR VE KARŞILAŞTIR -->
+        <div id="step-content-2" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3.5">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-pink-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">b</span>
+            <p class="text-sm text-slate-700 leading-snug">
+              Kabı, tam dolu <strong>1 litrelik</strong> su şişesiyle kaç kerede doldurabileceğinizi tahmin ediniz. Ardından su dökerek gözlemleyiniz.
+            </p>
+          </div>
+
+          <!-- Tahmin Girişi -->
+          <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3">
+            <label class="block text-xs font-bold text-amber-900 mb-1.5">Tahmininiz (Kaç litre / kaç şişe?):</label>
+            <div class="flex items-center gap-2">
+              <input id="input-prediction" type="text" inputmode="decimal" placeholder="Örn: 6"
+                class="flex-1 px-3 py-1.5 text-sm font-bold rounded-lg border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <span class="text-xs font-bold text-amber-900">L</span>
+              <button onclick="savePrediction()"
+                class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shadow-sm">
+                Tahminimi Kaydet
+              </button>
+            </div>
+            <p id="prediction-saved-msg" class="hidden text-xs font-semibold text-emerald-700 mt-1.5"></p>
+          </div>
+
+          <!-- Canlı Karşılaştırma Kartları -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-center">
+              <div class="text-[11px] font-bold text-sky-700 uppercase">Kullanılan Su</div>
+              <div id="compare-water" class="text-xl font-extrabold text-sky-900 mt-0.5">0 L</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
+              <div class="text-[11px] font-bold text-emerald-700 uppercase">Kabın Hacmi</div>
+              <div id="compare-volume" class="text-xl font-extrabold text-emerald-900 mt-0.5">6 dm³</div>
+            </div>
+          </div>
+
+          <!-- Kap Dolduğunda Çıkan Özet -->
+          <div id="step2-complete-banner" class="hidden bg-emerald-50 border-2 border-emerald-400 rounded-xl p-3 text-xs text-emerald-900">
+            <p class="font-bold text-sm text-emerald-800 mb-1">🎉 Kap Tamamen Doldu!</p>
+            <p id="step2-complete-text"></p>
+            <div class="mt-2.5 flex flex-wrap gap-2">
+              <button onclick="goToStep(3)" class="px-3 py-1.5 rounded-lg bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs transition">
+                Adım 3'e Geç (Keşfet) →
+              </button>
+              <button onclick="tryAnotherContainer()" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-400 text-emerald-800 hover:bg-emerald-100 font-bold text-xs transition">
+                Yeni Kap Dene
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADIM 3 (c): KEŞFET VE BİLGİ KUTUSU -->
+        <div id="step-content-3" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3.5">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-pink-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">c</span>
+            <p class="text-sm text-slate-700 leading-snug">
+              Sıvı ölçü birimi olan <strong>litre</strong> aynı zamanda <strong>hacim ölçü birimi</strong> olarak kullanılabilir mi?
+            </p>
+          </div>
+
+          <!-- Çoktan Seçmeli Keşif Sorusu -->
+          <div class="flex flex-col gap-2">
+            <button onclick="selectDiscoveryChoice(1)" id="choice-1"
+              class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50 text-xs sm:text-sm font-medium transition">
+              <strong>A)</strong> Evet, 1 dm³ hacimli kap tam 1 L su aldığı için litre de bir hacim ölçü birimidir.
+            </button>
+            <button onclick="selectDiscoveryChoice(2)" id="choice-2"
+              class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50 text-xs sm:text-sm font-medium transition">
+              <strong>B)</strong> Hayır, litre sadece sıvılar içindir; dm³ ile arasında sabit bir eşitlik yoktur.
+            </button>
+            <button onclick="selectDiscoveryChoice(3)" id="choice-3"
+              class="text-left p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50 text-xs sm:text-sm font-medium transition">
+              <strong>C)</strong> Sadece 1 dm³ = 10 L olduğu durumlarda kullanılabilir.
+            </button>
+          </div>
+          <div id="discovery-feedback" class="hidden text-xs font-semibold p-2.5 rounded-xl"></div>
+
+          <!-- Öğrenci Not Alanı -->
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Kendi Cümlelerinle Kısa Notun:</label>
+            <textarea id="student-note" rows="2" placeholder="Gözlemlerine göre dm³ ve litre ilişkisini yaz..."
+              class="w-full p-2.5 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-pink-500"></textarea>
+          </div>
+
+          <!-- BİLGİ KUTUSU (Ders Kitabı Kartı) -->
+          <div id="bilgi-kutusu" class="hidden info-box-card rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-center mb-2">
+              <span class="bg-amber-700 text-white text-xs font-extrabold tracking-wider px-4 py-1 rounded-full shadow-sm">
+                BİLGİ KUTUSU
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-800 leading-relaxed text-center">
+              Sıvı ölçü birimleri aynı zamanda birer hacim ölçüsüdür. Kenar uzunlukları <strong>1 dm</strong> olan bir küpün hacmi <strong>1 dm³</strong>'tür ve <strong class="text-pink-700 text-base">1 dm³ = 1 L</strong>'dir.
+            </p>
+            <button onclick="runUnitCubeDemo()"
+              class="mt-3 w-full py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5 animate-pulse-soft">
+              ✨ 1 dm³ = 1 L Canlı Gösterim (1×1×1 dm Küp)
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- MOD 2: SERBEST LABORATUVAR PANELİ                         -->
+      <!-- ========================================================= -->
+      <div id="panel-free" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-slate-800">🧪 Serbest Laboratuvar</h2>
+          <button id="btn-free-rulers" onclick="toggleAllRulersFree()"
+            class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition">
+            Cetvelleri Göster/Gizle
+          </button>
+        </div>
+
+        <!-- Hazır Kaplar -->
+        <div>
+          <span class="block text-xs font-bold text-slate-600 mb-1.5">Hazır Kaplar:</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="selectPreset('birim')" class="p-2 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50 text-left transition">
+              <div class="text-xs font-bold text-slate-800">Birim Küp</div>
+              <div class="text-[11px] text-slate-500">1 × 1 × 1 dm = 1 dm³</div>
+            </button>
+            <button onclick="selectPreset('akvaryum')" class="p-2 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50 text-left transition">
+              <div class="text-xs font-bold text-slate-800">Küçük Akvaryum</div>
+              <div class="text-[11px] text-slate-500">2 × 1 × 2 dm = 4 dm³</div>
+            </button>
+            <button onclick="selectPreset('saklama')" class="p-2 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50 text-left transition">
+              <div class="text-xs font-bold text-slate-800">Saklama Kabı</div>
+              <div class="text-[11px] text-slate-500">3 × 2 × 1 dm = 6 dm³</div>
+            </button>
+            <button onclick="selectPreset('buyuk')" class="p-2 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50 text-left transition">
+              <div class="text-xs font-bold text-slate-800">Büyük Kutu</div>
+              <div class="text-[11px] text-slate-500">3 × 2 × 2 dm = 12 dm³</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Özel Kap Sürgüleri -->
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 flex flex-col gap-2.5">
+          <div class="text-xs font-bold text-slate-700">Özel Kap Boyutları (1,0 – 4,0 dm):</div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-0.5">
+              <span>Uzunluk (a)</span>
+              <span id="slider-val-a" class="text-sky-700 font-bold">3 dm (30 cm)</span>
+            </div>
+            <input id="slider-a" type="range" min="1" max="4" step="0.5" value="3" oninput="onCustomSliderChange()" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-0.5">
+              <span>Genişlik (b)</span>
+              <span id="slider-val-b" class="text-sky-700 font-bold">2 dm (20 cm)</span>
+            </div>
+            <input id="slider-b" type="range" min="1" max="4" step="0.5" value="2" oninput="onCustomSliderChange()" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-0.5">
+              <span>Yükseklik (c)</span>
+              <span id="slider-val-c" class="text-sky-700 font-bold">1 dm (10 cm)</span>
+            </div>
+            <input id="slider-c" type="range" min="1" max="4" step="0.5" value="1" oninput="onCustomSliderChange()" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Canlı Laboratuvar Metrikleri -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center">
+            <div class="text-[11px] font-bold text-emerald-700">Toplam Hacim</div>
+            <div id="free-metric-vol" class="text-lg font-extrabold text-emerald-900">6 dm³</div>
+          </div>
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 text-center">
+            <div class="text-[11px] font-bold text-sky-700">Dökülen Su</div>
+            <div id="free-metric-water" class="text-lg font-extrabold text-sky-900">0 L</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- DENEY GÖZLEM TABLOSU (Her İki Modda da Görünür)           -->
+      <!-- ========================================================= -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+            📊 Deney Gözlem Tablosu
+          </h3>
+          <button onclick="clearObservationTable()" class="text-[11px] font-semibold text-slate-400 hover:text-rose-600 transition">Temizle</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-[11px] sm:text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                <th class="py-1.5 px-2 rounded-tl-lg font-bold">Kap</th>
+                <th class="py-1.5 px-1.5 font-bold">Boyut (dm)</th>
+                <th class="py-1.5 px-1.5 font-bold text-emerald-700">Hacim</th>
+                <th class="py-1.5 px-1.5 font-bold text-amber-700">Tahmin</th>
+                <th class="py-1.5 px-2 rounded-tr-lg font-bold text-sky-700">Su (L)</th>
+              </tr>
+            </thead>
+            <tbody id="obs-table-body" class="divide-y divide-slate-100">
+              <tr id="obs-empty-row">
+                <td colspan="5" class="py-4 text-center text-slate-400 italic">
+                  Bir kabı tamamen doldurduğunuzda sonuçlar burada listelenir.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    /* ============================================================================
+       1. DURUM (STATE) VE SABİTLER
+       ============================================================================ */
+    const PRESETS = {
+      birim:    { name: 'Birim Küp',      a: 1, b: 1, c: 1 },
+      akvaryum: { name: 'Küçük Akvaryum', a: 2, b: 1, c: 2 },
+      saklama:  { name: 'Saklama Kabı',   a: 3, b: 2, c: 1 },
+      buyuk:    { name: 'Büyük Kutu',     a: 3, b: 2, c: 2 }
+    };
+
+    const state = {
+      mode: 'guided', // 'guided' | 'free'
+      step: 1,        // 1, 2, 3
+      containerName: 'Saklama Kabı',
+      a: 3, // Uzunluk (X) dm
+      b: 2, // Genişlik (Z) dm
+      c: 1, // Yükseklik (Y) dm
+      measured: { a: false, b: false, c: false },
+      volumeChecked: false,
+      prediction: null,
+      waterVolume: 0,       // Kaptaki su (L = dm³)
+      bottleWater: 1.0,     // Şişedeki su (L)
+      showUnitGrid: false,
+      showRulers: { a: false, b: false, c: false },
+      isPouring: false,
+      pourAllQueue: false,
+      observations: []
+    };
+
+    // Türkçe sayı formatlama (ondalık ayırıcı virgül)
+    function fmtTR(num) {
+      const rounded = Math.round(num * 100) / 100;
+      return rounded.toString().replace('.', ',');
+    }
+
+    function parseTR(str) {
+      if (!str) return NaN;
+      return parseFloat(str.toString().trim().replace(',', '.'));
+    }
+
+    function getTotalVolume() {
+      return Math.round(state.a * state.b * state.c * 100) / 100;
+    }
+
+    /* ============================================================================
+       2. THREE.JS 3B SAHNE KURULUMU
+       ============================================================================ */
+    let scene, camera, renderer, raycaster, mouse;
+    let containerGroup, waterMesh, waterSurfaceMesh, unitGridGroup, rulerGroup;
+    let bottleGroup, bottleWaterMesh, streamMesh;
+    let clock = new THREE.Clock();
+
+    // Kamera Küresel Koordinatları (Harici OrbitControls olmadan)
+    const camOrbit = {
+      theta: 0.62,
+      phi: 1.05,
+      radius: 7.5,
+      target: new THREE.Vector3(0.5, 0.8, 0),
+      isDragging: false,
+      prevX: 0,
+      prevY: 0,
+      dragDistance: 0
+    };
+
+    // Dökme Animasyonu Durum Makinesi
+    const pourAnim = {
+      phase: 'idle', // 'idle' | 'lifting' | 'pouring' | 'returning'
+      t: 0,
+      amountToPour: 0,
+      startWaterVol: 0,
+      startBottleVol: 1,
+      restPos: new THREE.Vector3(3.2, 0, 0),
+      pourPos: new THREE.Vector3(1.8, 2.5, 0)
+    };
+
+    function initThreeJS() {
+      const containerEl = document.getElementById('scene-container');
+      const w = containerEl.clientWidth;
+      const h = containerEl.clientHeight;
+
+      scene = new THREE.Scene();
+
+      camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+      updateCameraPosition();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      containerEl.appendChild(renderer.domElement);
+
+      raycaster = new THREE.Raycaster();
+      mouse = new THREE.Vector2();
+
+      // Işıklandırma (Aydınlık Laboratuvar)
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+      scene.add(ambientLight);
+
+      const hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0xe2e8f0, 0.45);
+      hemiLight.position.set(0, 10, 0);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
+      dirLight.position.set(6, 11, 7);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      dirLight.shadow.camera.near = 1;
+      dirLight.shadow.camera.far = 25;
+      dirLight.shadow.camera.left = -7;
+      dirLight.shadow.camera.right = 7;
+      dirLight.shadow.camera.top = 7;
+      dirLight.shadow.camera.bottom = -7;
+      scene.add(dirLight);
+
+      // Laboratuvar Masa Yüzeyi
+      const tableGeo = new THREE.PlaneGeometry(24, 24);
+      const tableMat = new THREE.MeshStandardMaterial({
+        color: 0xf8fafc,
+        roughness: 0.85,
+        metalness: 0.05
+      });
+      const tableMesh = new THREE.Mesh(tableGeo, tableMat);
+      tableMesh.rotation.x = -Math.PI / 2;
+      tableMesh.receiveShadow = true;
+      scene.add(tableMesh);
+
+      // Hafif masa ızgarası
+      const gridHelper = new THREE.GridHelper(16, 16, 0xcbd5e1, 0xe2e8f0);
+      gridHelper.position.y = 0.002;
+      scene.add(gridHelper);
+
+      // Grupları oluştur
+      containerGroup = new THREE.Group();
+      scene.add(containerGroup);
+
+      unitGridGroup = new THREE.Group();
+      scene.add(unitGridGroup);
+
+      rulerGroup = new THREE.Group();
+      scene.add(rulerGroup);
+
+      buildBottle();
+      buildStream();
+      rebuildContainer();
+
+      // Etkileşim Dinleyicileri
+      setupSceneEvents(containerEl);
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    function updateCameraPosition() {
+      const x = camOrbit.target.x + camOrbit.radius * Math.sin(camOrbit.phi) * Math.sin(camOrbit.theta);
+      const y = camOrbit.target.y + camOrbit.radius * Math.cos(camOrbit.phi);
+      const z = camOrbit.target.z + camOrbit.radius * Math.sin(camOrbit.phi) * Math.cos(camOrbit.theta);
+      camera.position.set(x, Math.max(0.4, y), z);
+      camera.lookAt(camOrbit.target);
+    }
+
+    function zoomCamera(delta) {
+      camOrbit.radius = Math.max(3.5, Math.min(15, camOrbit.radius + delta));
+      updateCameraPosition();
+    }
+
+    function resetCamera() {
+      camOrbit.theta = 0.62;
+      camOrbit.phi = 1.05;
+      camOrbit.radius = Math.max(6.8, Math.max(state.a, state.b, state.c) * 2.4 + 2);
+      camOrbit.target.set(0.4, state.c * 0.45, 0);
+      updateCameraPosition();
+    }
+
+    function setupSceneEvents(el) {
+      // Fare olayları
+      el.addEventListener('mousedown', (e) => {
+        camOrbit.isDragging = true;
+        camOrbit.prevX = e.clientX;
+        camOrbit.prevY = e.clientY;
+        camOrbit.dragDistance = 0;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!camOrbit.isDragging) return;
+        const dx = e.clientX - camOrbit.prevX;
+        const dy = e.clientY - camOrbit.prevY;
+        camOrbit.dragDistance += Math.abs(dx) + Math.abs(dy);
+        camOrbit.theta -= dx * 0.008;
+        camOrbit.phi = Math.max(0.25, Math.min(Math.PI / 2 - 0.06, camOrbit.phi - dy * 0.008));
+        camOrbit.prevX = e.clientX;
+        camOrbit.prevY = e.clientY;
+        updateCameraPosition();
+      });
+      window.addEventListener('mouseup', (e) => {
+        if (camOrbit.isDragging && camOrbit.dragDistance < 6) {
+          handleSceneClick(e.clientX, e.clientY);
+        }
+        camOrbit.isDragging = false;
+      });
+      el.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        zoomCamera(e.deltaY * 0.005);
+      }, { passive: false });
+
+      // Dokunmatik (Touch) olayları
+      el.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          camOrbit.isDragging = true;
+          camOrbit.prevX = e.touches[0].clientX;
+          camOrbit.prevY = e.touches[0].clientY;
+          camOrbit.dragDistance = 0;
+        }
+      }, { passive: false });
+      el.addEventListener('touchmove', (e) => {
+        if (!camOrbit.isDragging || e.touches.length !== 1) return;
+        e.preventDefault();
+        const dx = e.touches[0].clientX - camOrbit.prevX;
+        const dy = e.touches[0].clientY - camOrbit.prevY;
+        camOrbit.dragDistance += Math.abs(dx) + Math.abs(dy);
+        camOrbit.theta -= dx * 0.009;
+        camOrbit.phi = Math.max(0.25, Math.min(Math.PI / 2 - 0.06, camOrbit.phi - dy * 0.009));
+        camOrbit.prevX = e.touches[0].clientX;
+        camOrbit.prevY = e.touches[0].clientY;
+        updateCameraPosition();
+      }, { passive: false });
+      el.addEventListener('touchend', (e) => {
+        if (camOrbit.isDragging && camOrbit.dragDistance < 8 && e.changedTouches.length === 1) {
+          handleSceneClick(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        }
+        camOrbit.isDragging = false;
+      });
+    }
+
+    function handleSceneClick(clientX, clientY) {
+      if (state.isPouring) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(bottleGroup.children, true);
+      if (intersects.length > 0) {
+        startPour(false);
+      }
+    }
+
+    function onWindowResize() {
+      const containerEl = document.getElementById('scene-container');
+      if (!containerEl || !renderer) return;
+      const w = containerEl.clientWidth;
+      const h = containerEl.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    /* ============================================================================
+       3. DİKDÖRTGENLER PRİZMASI KAP, SU VE 1 dm³ IZGARA OLUŞTURMA
+       ============================================================================ */
+    function clearGroup(group) {
+      while (group.children.length > 0) {
+        const obj = group.children[0];
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+          else obj.material.dispose();
+        }
+        group.remove(obj);
+      }
+    }
+
+    function rebuildContainer() {
+      clearGroup(containerGroup);
+      clearGroup(unitGridGroup);
+
+      const a = state.a;
+      const b = state.b;
+      const c = state.c;
+      const wallT = 0.035;
+
+      // Cam Materyali
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xdbeafe,
+        transparent: true,
+        opacity: 0.24,
+        roughness: 0.1,
+        metalness: 0.05,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+
+      // Taban
+      const bottomGeo = new THREE.BoxGeometry(a, wallT, b);
+      const bottomMesh = new THREE.Mesh(bottomGeo, glassMat);
+      bottomMesh.position.set(0, wallT / 2, 0);
+      bottomMesh.receiveShadow = true;
+      containerGroup.add(bottomMesh);
+
+      // 4 Yan Duvar (Üstü Açık)
+      const frontGeo = new THREE.BoxGeometry(a, c, wallT);
+      const frontMesh = new THREE.Mesh(frontGeo, glassMat);
+      frontMesh.position.set(0, c / 2 + wallT, b / 2 - wallT / 2);
+      containerGroup.add(frontMesh);
+
+      const backMesh = new THREE.Mesh(frontGeo.clone(), glassMat);
+      backMesh.position.set(0, c / 2 + wallT, -b / 2 + wallT / 2);
+      containerGroup.add(backMesh);
+
+      const sideGeo = new THREE.BoxGeometry(wallT, c, b - wallT * 2);
+      const leftMesh = new THREE.Mesh(sideGeo, glassMat);
+      leftMesh.position.set(-a / 2 + wallT / 2, c / 2 + wallT, 0);
+      containerGroup.add(leftMesh);
+
+      const rightMesh = new THREE.Mesh(sideGeo.clone(), glassMat);
+      rightMesh.position.set(a / 2 - wallT / 2, c / 2 + wallT, 0);
+      containerGroup.add(rightMesh);
+
+      // Belirgin Kenar Çizgileri
+      const boxEdgesGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(a, c, b));
+      const edgeMat = new THREE.LineBasicMaterial({ color: 0x0284c7, linewidth: 2 });
+      const wireframe = new THREE.LineSegments(boxEdgesGeo, edgeMat);
+      wireframe.position.set(0, c / 2 + wallT, 0);
+      containerGroup.add(wireframe);
+
+      // İç Su Hacmi (Alt tabandan yukarı doğru ölçeklenir)
+      const innerA = Math.max(0.1, a - wallT * 2.2);
+      const innerB = Math.max(0.1, b - wallT * 2.2);
+      const waterGeo = new THREE.BoxGeometry(innerA, 1, innerB);
+      waterGeo.translate(0, 0.5, 0); // Pivot noktası tabanda
+      const waterMat = new THREE.MeshPhongMaterial({
+        color: 0x0ea5e9,
+        emissive: 0x0369a1,
+        emissiveIntensity: 0.15,
+        transparent: true,
+        opacity: 0.68,
+        shininess: 90
+      });
+      waterMesh = new THREE.Mesh(waterGeo, waterMat);
+      waterMesh.position.set(0, wallT + 0.005, 0);
+      waterMesh.scale.set(1, 0.0001, 1);
+      waterMesh.visible = false;
+      containerGroup.add(waterMesh);
+
+      // Su Üst Yüzey Parıltısı
+      const surfGeo = new THREE.PlaneGeometry(innerA, innerB);
+      const surfMat = new THREE.MeshPhongMaterial({
+        color: 0x7dd3fc,
+        transparent: true,
+        opacity: 0.55,
+        shininess: 120,
+        side: THREE.DoubleSide
+      });
+      waterSurfaceMesh = new THREE.Mesh(surfGeo, surfMat);
+      waterSurfaceMesh.rotation.x = -Math.PI / 2;
+      waterSurfaceMesh.position.set(0, wallT + 0.01, 0);
+      waterSurfaceMesh.visible = false;
+      containerGroup.add(waterSurfaceMesh);
+
+      // 1 dm³ Birim Küp Izgarası
+      buildUnitCubeGrid(a, b, c, wallT);
+
+      // Şişenin dinlenme ve dökme pozisyonlarını kap boyutuna göre güncelle
+      pourAnim.restPos.set(a / 2 + 1.35, 0, 0);
+      pourAnim.pourPos.set(a / 2 + 0.25, c + 1.15, 0);
+      if (bottleGroup && pourAnim.phase === 'idle') {
+        bottleGroup.position.copy(pourAnim.restPos);
+      }
+
+      // Cetvelleri güncelle
+      rebuildRulers();
+      updateWaterVisual();
+      resetCamera();
+    }
+
+    function buildUnitCubeGrid(a, b, c, wallT) {
+      const gridMat = new THREE.LineBasicMaterial({
+        color: 0x059669,
+        transparent: true,
+        opacity: 0.45
+      });
+
+      const points = [];
+      const xSteps = [];
+      for (let x = 0; x <= a + 0.001; x += 1) xSteps.push(Math.min(x, a));
+      if (xSteps[xSteps.length - 1] < a - 0.01) xSteps.push(a);
+
+      const ySteps = [];
+      for (let y = 0; y <= c + 0.001; y += 1) ySteps.push(Math.min(y, c));
+      if (ySteps[ySteps.length - 1] < c - 0.01) ySteps.push(c);
+
+      const zSteps = [];
+      for (let z = 0; z <= b + 0.001; z += 1) zSteps.push(Math.min(z, b));
+      if (zSteps[zSteps.length - 1] < b - 0.01) zSteps.push(b);
+
+      const ox = -a / 2, oy = wallT, oz = -b / 2;
+
+      // X eksenine paralel çizgiler
+      for (const y of ySteps) {
+        for (const z of zSteps) {
+          points.push(new THREE.Vector3(ox, oy + y, oz + z));
+          points.push(new THREE.Vector3(ox + a, oy + y, oz + z));
+        }
+      }
+      // Y eksenine paralel çizgiler
+      for (const x of xSteps) {
+        for (const z of zSteps) {
+          points.push(new THREE.Vector3(ox + x, oy, oz + z));
+          points.push(new THREE.Vector3(ox + x, oy + c, oz + z));
+        }
+      }
+      // Z eksenine paralel çizgiler
+      for (const x of xSteps) {
+        for (const y of ySteps) {
+          points.push(new THREE.Vector3(ox + x, oy + y, oz));
+          points.push(new THREE.Vector3(ox + x, oy + y, oz + b));
+        }
+      }
+
+      const geo = new THREE.BufferGeometry().setFromPoints(points);
+      const lines = new THREE.LineSegments(geo, gridMat);
+      unitGridGroup.add(lines);
+      unitGridGroup.visible = state.showUnitGrid;
+    }
+
+    /* ============================================================================
+       4. 3B CETVEL OLUŞTURMA (Sarı-Beyaz Ölçekli)
+       ============================================================================ */
+    function createRulerTexture(lengthDm) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+
+      // Sarı zemin
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(0, 0, 512, 64);
+
+      // Üst beyaz şerit
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(0, 0, 512, 24);
+
+      // Çizgiler (her 0.5 dm ve 1 dm)
+      ctx.fillStyle = '#1e293b';
+      const totalSub = Math.round(lengthDm * 10); // cm çizgileri
+      for (let i = 0; i <= totalSub; i++) {
+        const x = (i / totalSub) * 504 + 4;
+        const isDm = i % 10 === 0;
+        const isHalf = i % 5 === 0;
+        const h = isDm ? 32 : (isHalf ? 20 : 12);
+        const w = isDm ? 4 : 2;
+        ctx.fillRect(x - w / 2, 0, w, h);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function rebuildRulers() {
+      clearGroup(rulerGroup);
+      const { a, b, c } = state;
+      const rThick = 0.08;
+      const rWidth = 0.16;
+
+      // a: Uzunluk (Ön alt kenar boyunca)
+      if (state.showRulers.a) {
+        const texA = createRulerTexture(a);
+        const matA = new THREE.MeshStandardMaterial({ map: texA, roughness: 0.4 });
+        const meshA = new THREE.Mesh(new THREE.BoxGeometry(a, rThick, rWidth), matA);
+        meshA.position.set(0, rThick / 2, b / 2 + 0.22);
+        rulerGroup.add(meshA);
+      }
+
+      // b: Genişlik (Sol alt kenar boyunca, şişeye çarpmaması için solda)
+      if (state.showRulers.b) {
+        const texB = createRulerTexture(b);
+        const matB = new THREE.MeshStandardMaterial({ map: texB, roughness: 0.4 });
+        const meshB = new THREE.Mesh(new THREE.BoxGeometry(b, rThick, rWidth), matB);
+        meshB.rotation.y = Math.PI / 2;
+        meshB.position.set(-a / 2 - 0.22, rThick / 2, 0);
+        rulerGroup.add(meshB);
+      }
+
+      // c: Yükseklik (Ön sol dikey kenar boyunca)
+      if (state.showRulers.c) {
+        const texC = createRulerTexture(c);
+        const matC = new THREE.MeshStandardMaterial({ map: texC, roughness: 0.4 });
+        const meshC = new THREE.Mesh(new THREE.BoxGeometry(c, rThick, rWidth), matC);
+        meshC.rotation.z = Math.PI / 2;
+        meshC.position.set(-a / 2 - 0.22, c / 2 + 0.035, b / 2 + 0.15);
+        rulerGroup.add(meshC);
+      }
+    }
+
+    /* ============================================================================
+       5. 1 LİTRELİK SU ŞİŞESİ VE SU AKIŞI
+       ============================================================================ */
+    function buildBottle() {
+      bottleGroup = new THREE.Group();
+
+      // Şişe Gövdesi (Şeffaf)
+      const bodyMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe0f2fe,
+        transparent: true,
+        opacity: 0.35,
+        roughness: 0.1,
+        metalness: 0.05,
+        depthWrite: false
+      });
+
+      const bodyGeo = new THREE.CylinderGeometry(0.36, 0.36, 1.35, 24);
+      const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+      bodyMesh.position.y = 0.675;
+      bodyMesh.castShadow = true;
+      bottleGroup.add(bodyMesh);
+
+      // Omuz (Koni)
+      const shoulderGeo = new THREE.CylinderGeometry(0.14, 0.36, 0.32, 24);
+      const shoulderMesh = new THREE.Mesh(shoulderGeo, bodyMat);
+      shoulderMesh.position.y = 1.51;
+      bottleGroup.add(shoulderMesh);
+
+      // Boyun
+      const neckGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.2, 20);
+      const neckMesh = new THREE.Mesh(neckGeo, bodyMat);
+      neckMesh.position.y = 1.77;
+      bottleGroup.add(neckMesh);
+
+      // Kapak (Mavi)
+      const capGeo = new THREE.CylinderGeometry(0.155, 0.155, 0.1, 20);
+      const capMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 });
+      const capMesh = new THREE.Mesh(capGeo, capMat);
+      capMesh.position.y = 1.9;
+      bottleGroup.add(capMesh);
+
+      // Şişe İçi Su
+      const bWaterGeo = new THREE.CylinderGeometry(0.33, 0.33, 1.28, 24);
+      bWaterGeo.translate(0, 0.64, 0);
+      const bWaterMat = new THREE.MeshPhongMaterial({
+        color: 0x0ea5e9,
+        transparent: true,
+        opacity: 0.8,
+        shininess: 80
+      });
+      bottleWaterMesh = new THREE.Mesh(bWaterGeo, bWaterMat);
+      bottleWaterMesh.position.y = 0.03;
+      bottleGroup.add(bottleWaterMesh);
+
+      // "1 L" Etiketi (Canvas Texture)
+      const labelCanvas = document.createElement('canvas');
+      labelCanvas.width = 256;
+      labelCanvas.height = 96;
+      const ctx = labelCanvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 256, 96);
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(0, 0, 256, 16);
+      ctx.fillRect(0, 80, 256, 16);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 48px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('1 L', 128, 50);
+
+      const labelTex = new THREE.CanvasTexture(labelCanvas);
+      const labelGeo = new THREE.CylinderGeometry(0.368, 0.368, 0.42, 24, 1, true);
+      const labelMat = new THREE.MeshStandardMaterial({ map: labelTex, roughness: 0.4 });
+      const labelMesh = new THREE.Mesh(labelGeo, labelMat);
+      labelMesh.position.y = 0.7;
+      bottleGroup.add(labelMesh);
+
+      bottleGroup.position.copy(pourAnim.restPos);
+      scene.add(bottleGroup);
+    }
+
+    function buildStream() {
+      const streamGeo = new THREE.CylinderGeometry(0.055, 0.085, 1, 14);
+      streamGeo.translate(0, -0.5, 0); // Üstten aşağı uzanır
+      const streamMat = new THREE.MeshPhongMaterial({
+        color: 0x38bdf8,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.25,
+        transparent: true,
+        opacity: 0.85
+      });
+      streamMesh = new THREE.Mesh(streamGeo, streamMat);
+      streamMesh.visible = false;
+      scene.add(streamMesh);
+    }
+
+    /* ============================================================================
+       6. SU DÖKME ANİMASYONU VE FİZİKSEL GÜNCELLEME
+       ============================================================================ */
+    function updateWaterVisual() {
+      const totalVol = getTotalVolume();
+      const ratio = totalVol > 0 ? Math.min(1, state.waterVolume / totalVol) : 0;
+      const currentH = ratio * state.c;
+
+      if (waterMesh) {
+        if (currentH > 0.002) {
+          waterMesh.visible = true;
+          waterMesh.scale.y = currentH;
+          waterSurfaceMesh.visible = true;
+          waterSurfaceMesh.position.y = 0.035 + currentH + 0.006;
+        } else {
+          waterMesh.visible = false;
+          waterSurfaceMesh.visible = false;
+        }
+      }
+
+      if (bottleWaterMesh) {
+        if (state.bottleWater > 0.01) {
+          bottleWaterMesh.visible = true;
+          bottleWaterMesh.scale.y = Math.max(0.01, state.bottleWater);
+        } else {
+          bottleWaterMesh.visible = false;
+        }
+      }
+
+      updateHUD();
+    }
+
+    function startPour(fromQueue = false) {
+      if (state.isPouring) return;
+
+      const totalVol = getTotalVolume();
+      const remainingSpace = Math.round((totalVol - state.waterVolume) * 100) / 100;
+
+      if (remainingSpace <= 0.001) {
+        state.pourAllQueue = false;
+        showToast('Kap zaten tamamen dolu! Yeni deney için kabı boşaltabilirsiniz.', 'success');
+        return;
+      }
+
+      // Şişe boşsa otomatik doldur (yeni 1 L şişe)
+      if (state.bottleWater <= 0.01) {
+        state.bottleWater = 1.0;
+      }
+
+      const pourAmt = Math.min(state.bottleWater, remainingSpace);
+
+      state.isPouring = true;
+      pourAnim.phase = 'lifting';
+      pourAnim.t = 0;
+      pourAnim.amountToPour = pourAmt;
+      pourAnim.startWaterVol = state.waterVolume;
+      pourAnim.startBottleVol = state.bottleWater;
+
+      updateButtonsState();
+    }
+
+    function startPourAll() {
+      const totalVol = getTotalVolume();
+      if (state.waterVolume >= totalVol - 0.001) {
+        showToast('Kap zaten tamamen dolu!', 'success');
+        return;
+      }
+      state.pourAllQueue = true;
+      if (!state.isPouring) {
+        startPour(true);
+      }
+    }
+
+    function emptyContainer() {
+      if (state.isPouring) {
+        state.pourAllQueue = false;
+        return;
+      }
+      state.waterVolume = 0;
+      state.bottleWater = 1.0;
+      updateWaterVisual();
+      document.getElementById('step2-complete-banner').classList.add('hidden');
+      showToast('Kap boşaltıldı ve 1 L şişe dolduruldu.', 'info');
+    }
+
+    function updatePourAnimation(dt) {
+      if (pourAnim.phase === 'idle') return;
+
+      const speedMult = state.pourAllQueue ? 1.85 : 1.0;
+
+      if (pourAnim.phase === 'lifting') {
+        pourAnim.t += dt * 1.9 * speedMult;
+        const p = Math.min(1, pourAnim.t);
+        const ease = p * p * (3 - 2 * p);
+
+        bottleGroup.position.lerpVectors(pourAnim.restPos, pourAnim.pourPos, ease);
+        bottleGroup.rotation.z = ease * (Math.PI * 0.64); // Sola eğil
+
+        if (p >= 1) {
+          pourAnim.phase = 'pouring';
+          pourAnim.t = 0;
+        }
+      } else if (pourAnim.phase === 'pouring') {
+        const dur = Math.max(0.45, pourAnim.amountToPour * 1.05);
+        pourAnim.t += (dt * speedMult) / dur;
+        const p = Math.min(1, pourAnim.t);
+
+        state.waterVolume = pourAnim.startWaterVol + pourAnim.amountToPour * p;
+        state.bottleWater = Math.max(0, pourAnim.startBottleVol - pourAnim.amountToPour * p);
+        updateWaterVisual();
+
+        // Su huzmesi pozisyonu (şişe ağzından su yüzeyine)
+        const mouthLocal = new THREE.Vector3(0, 1.88, 0);
+        const mouthWorld = mouthLocal.applyMatrix4(bottleGroup.matrixWorld);
+        const waterTopY = 0.04 + (state.waterVolume / getTotalVolume()) * state.c;
+        const streamLen = Math.max(0.1, mouthWorld.y - waterTopY);
+
+        streamMesh.visible = true;
+        streamMesh.position.set(mouthWorld.x, mouthWorld.y, mouthWorld.z);
+        const wobble = 1 + Math.sin(clock.elapsedTime * 28) * 0.12;
+        streamMesh.scale.set(wobble, streamLen, wobble);
+
+        // Su yüzeyinde hafif dalgalanma
+        if (waterSurfaceMesh.visible) {
+          waterSurfaceMesh.position.y = waterTopY + Math.sin(clock.elapsedTime * 22) * 0.008;
+        }
+
+        if (p >= 1) {
+          streamMesh.visible = false;
+          state.waterVolume = Math.round((pourAnim.startWaterVol + pourAnim.amountToPour) * 100) / 100;
+          state.bottleWater = Math.round(Math.max(0, pourAnim.startBottleVol - pourAnim.amountToPour) * 100) / 100;
+          updateWaterVisual();
+          pourAnim.phase = 'returning';
+          pourAnim.t = 0;
+        }
+      } else if (pourAnim.phase === 'returning') {
+        pourAnim.t += dt * 2.1 * speedMult;
+        const p = Math.min(1, pourAnim.t);
+        const ease = p * p * (3 - 2 * p);
+
+        bottleGroup.position.lerpVectors(pourAnim.pourPos, pourAnim.restPos, ease);
+        bottleGroup.rotation.z = (1 - ease) * (Math.PI * 0.64);
+
+        if (p >= 1) {
+          pourAnim.phase = 'idle';
+          state.isPouring = false;
+          onPourComplete();
+        }
+      }
+    }
+
+    function onPourComplete() {
+      const totalVol = getTotalVolume();
+      const isFull = state.waterVolume >= totalVol - 0.001;
+
+      if (isFull) {
+        state.pourAllQueue = false;
+        let msg = `Kap Tamamen Doldu! Toplam ${fmtTR(state.waterVolume)} L su kullanıldı.`;
+        if (state.bottleWater > 0.01) {
+          msg += ` (Son şişede ${fmtTR(state.bottleWater)} L kaldı)`;
+        }
+        showToast(msg, 'success');
+        recordObservation();
+        showStep2CompleteBanner();
+      } else {
+        // Şişe boşaldıysa sıradaki döküm için yeni 1 L şişe hazırla
+        if (state.bottleWater <= 0.01) {
+          state.bottleWater = 1.0;
+          updateWaterVisual();
+        }
+        if (state.pourAllQueue) {
+          startPour(true);
+          return;
+        }
+      }
+      updateButtonsState();
+    }
+
+    /* ============================================================================
+       7. 2B ETİKET PROJEKSİYONU VE ANİMASYON DÖNGÜSÜ
+       ============================================================================ */
+    function projectToScreen(vec3, el) {
+      const containerEl = document.getElementById('scene-container');
+      const v = vec3.clone().project(camera);
+      if (v.z > 1) {
+        el.classList.add('hidden');
+        return;
+      }
+      const x = (v.x * 0.5 + 0.5) * containerEl.clientWidth;
+      const y = (-v.y * 0.5 + 0.5) * containerEl.clientHeight;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+    }
+
+    function update3DLabels() {
+      const { a, b, c } = state;
+
+      const lblA = document.getElementById('label-a');
+      if (state.showRulers.a) {
+        lblA.textContent = `a = ${fmtTR(a)} dm (${fmtTR(a * 10)} cm)`;
+        lblA.classList.remove('hidden');
+        projectToScreen(new THREE.Vector3(0, 0.22, b / 2 + 0.35), lblA);
+      } else {
+        lblA.classList.add('hidden');
+      }
+
+      const lblB = document.getElementById('label-b');
+      if (state.showRulers.b) {
+        lblB.textContent = `b = ${fmtTR(b)} dm (${fmtTR(b * 10)} cm)`;
+        lblB.classList.remove('hidden');
+        projectToScreen(new THREE.Vector3(-a / 2 - 0.38, 0.22, 0), lblB);
+      } else {
+        lblB.classList.add('hidden');
+      }
+
+      const lblC = document.getElementById('label-c');
+      if (state.showRulers.c) {
+        lblC.textContent = `c = ${fmtTR(c)} dm (${fmtTR(c * 10)} cm)`;
+        lblC.classList.remove('hidden');
+        projectToScreen(new THREE.Vector3(-a / 2 - 0.38, c / 2 + 0.1, b / 2 + 0.2), lblC);
+      } else {
+        lblC.classList.add('hidden');
+      }
+
+      const lblBottle = document.getElementById('label-bottle');
+      if (bottleGroup) {
+        lblBottle.textContent = `${fmtTR(state.bottleWater)} L`;
+        const bPos = bottleGroup.position.clone().add(new THREE.Vector3(0, 2.25, 0));
+        projectToScreen(bPos, lblBottle);
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      updatePourAnimation(dt);
+      update3DLabels();
+      renderer.render(scene, camera);
+    }
+
+    /* ============================================================================
+       8. ARAYÜZ (UI) VE ETKİNLİK AKIŞI FONKSİYONLARI
+       ============================================================================ */
+    function setAppMode(mode) {
+      state.mode = mode;
+      const btnGuided = document.getElementById('btn-mode-guided');
+      const btnFree = document.getElementById('btn-mode-free');
+      const panelGuided = document.getElementById('panel-guided');
+      const panelFree = document.getElementById('panel-free');
+
+      if (mode === 'guided') {
+        btnGuided.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-pink-700 shadow-sm';
+        btnFree.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-800';
+        panelGuided.classList.remove('hidden');
+        panelFree.classList.add('hidden');
+      } else {
+        btnFree.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-sky-700 shadow-sm';
+        btnGuided.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-800';
+        panelFree.classList.remove('hidden');
+        panelGuided.classList.add('hidden');
+        // Serbest modda tüm ölçümler açık
+        state.measured = { a: true, b: true, c: true };
+        state.showRulers = { a: true, b: true, c: true };
+        rebuildRulers();
+      }
+      updateHUD();
+    }
+
+    function goToStep(stepNum) {
+      state.step = stepNum;
+      for (let i = 1; i <= 3; i++) {
+        const tab = document.getElementById(`step-tab-${i}`);
+        const content = document.getElementById(`step-content-${i}`);
+        if (i === stepNum) {
+          tab.className = 'flex flex-col items-center p-2 rounded-xl border-2 border-pink-600 bg-pink-50 text-pink-800 transition';
+          content.classList.remove('hidden');
+        } else {
+          tab.className = 'flex flex-col items-center p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition';
+          content.classList.add('hidden');
+        }
+      }
+      updateHUD();
+    }
+
+    function selectPreset(key) {
+      if (state.isPouring) return;
+      const p = PRESETS[key];
+      if (!p) return;
+
+      state.containerName = p.name;
+      state.a = p.a;
+      state.b = p.b;
+      state.c = p.c;
+      state.waterVolume = 0;
+      state.bottleWater = 1.0;
+      state.prediction = null;
+      state.volumeChecked = false;
+
+      if (state.mode === 'guided') {
+        state.measured = { a: false, b: false, c: false };
+        state.showRulers = { a: false, b: false, c: false };
+      } else {
+        state.measured = { a: true, b: true, c: true };
+      }
+
+      // Senkronize UI
+      document.getElementById('guided-preset-select').value = key;
+      document.getElementById('slider-a').value = p.a;
+      document.getElementById('slider-b').value = p.b;
+      document.getElementById('slider-c').value = p.c;
+      updateSliderLabels();
+
+      resetStep1UI();
+      resetStep2UI();
+      rebuildContainer();
+      updateHUD();
+    }
+
+    function onCustomSliderChange() {
+      if (state.isPouring) return;
+      state.containerName = 'Özel Kap';
+      state.a = parseFloat(document.getElementById('slider-a').value);
+      state.b = parseFloat(document.getElementById('slider-b').value);
+      state.c = parseFloat(document.getElementById('slider-c').value);
+      state.waterVolume = 0;
+      state.bottleWater = 1.0;
+      state.measured = { a: true, b: true, c: true };
+
+      updateSliderLabels();
+      rebuildContainer();
+      updateHUD();
+    }
+
+    function updateSliderLabels() {
+      document.getElementById('slider-val-a').textContent = `${fmtTR(state.a)} dm (${fmtTR(state.a * 10)} cm)`;
+      document.getElementById('slider-val-b').textContent = `${fmtTR(state.b)} dm (${fmtTR(state.b * 10)} cm)`;
+      document.getElementById('slider-val-c').textContent = `${fmtTR(state.c)} dm (${fmtTR(state.c * 10)} cm)`;
+    }
+
+    function toggleUnitGrid() {
+      state.showUnitGrid = !state.showUnitGrid;
+      if (unitGridGroup) unitGridGroup.visible = state.showUnitGrid;
+      const dot = document.getElementById('grid-dot');
+      dot.className = state.showUnitGrid
+        ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm'
+        : 'w-2.5 h-2.5 rounded-full bg-slate-300';
+    }
+
+    function toggleAllRulersFree() {
+      const anyOn = state.showRulers.a || state.showRulers.b || state.showRulers.c;
+      state.showRulers = { a: !anyOn, b: !anyOn, c: !anyOn };
+      rebuildRulers();
+    }
+
+    /* --- ADIM 1 FONKSİYONLARI --- */
+    function measureEdge(edge) {
+      state.measured[edge] = true;
+      state.showRulers[edge] = true;
+      rebuildRulers();
+
+      const val = state[edge];
+      document.getElementById(`val-measure-${edge}`).textContent = `${fmtTR(val)} dm`;
+      const btn = document.getElementById(`btn-measure-${edge}`);
+      btn.className = 'p-2.5 rounded-xl border-2 border-amber-400 bg-amber-50 flex flex-col items-center transition';
+
+      updateFormulaPreview();
+      updateHUD();
+    }
+
+    function measureAllEdges() {
+      measureEdge('a');
+      measureEdge('b');
+      measureEdge('c');
+    }
+
+    function updateFormulaPreview() {
+      const strA = state.measured.a ? fmtTR(state.a) : '?';
+      const strB = state.measured.b ? fmtTR(state.b) : '?';
+      const strC = state.measured.c ? fmtTR(state.c) : '?';
+      document.getElementById('formula-preview').textContent = `${strA} × ${strB} × ${strC} =`;
+    }
+
+    function checkVolumeAnswer() {
+      const fb = document.getElementById('volume-feedback');
+      if (!state.measured.a || !state.measured.b || !state.measured.c) {
+        fb.textContent = 'Önce cetvel butonlarıyla tüm ayrıtları (a, b, c) ölçmelisin!';
+        fb.className = 'mt-2 text-xs font-semibold p-2 rounded-lg bg-amber-100 text-amber-800';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      const userVal = parseTR(document.getElementById('input-volume').value);
+      const correctVal = getTotalVolume();
+
+      if (isNaN(userVal)) {
+        fb.textContent = 'Lütfen geçerli bir sayı gir.';
+        fb.className = 'mt-2 text-xs font-semibold p-2 rounded-lg bg-rose-100 text-rose-800';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      if (Math.abs(userVal - correctVal) < 0.01) {
+        state.volumeChecked = true;
+        fb.textContent = `Harika! ${fmtTR(state.a)} × ${fmtTR(state.b)} × ${fmtTR(state.c)} = ${fmtTR(correctVal)} dm³ doğru hesapladın!`;
+        fb.className = 'mt-2 text-xs font-semibold p-2 rounded-lg bg-emerald-100 text-emerald-800';
+        fb.classList.remove('hidden');
+        document.getElementById('btn-next-step2').classList.remove('hidden');
+        updateHUD();
+      } else {
+        fb.textContent = `Tekrar dene! İpucu: ${fmtTR(state.a)} × ${fmtTR(state.b)} × ${fmtTR(state.c)} işlemini yapmalısın.`;
+        fb.className = 'mt-2 text-xs font-semibold p-2 rounded-lg bg-rose-100 text-rose-800';
+        fb.classList.remove('hidden');
+      }
+    }
+
+    function resetStep1UI() {
+      ['a', 'b', 'c'].forEach(e => {
+        document.getElementById(`val-measure-${e}`).textContent = '? dm';
+        document.getElementById(`btn-measure-${e}`).className = 'p-2.5 rounded-xl border-2 border-slate-200 hover:border-amber-400 bg-slate-50 flex flex-col items-center transition';
+      });
+      document.getElementById('input-volume').value = '';
+      document.getElementById('volume-feedback').classList.add('hidden');
+      document.getElementById('btn-next-step2').classList.add('hidden');
+      updateFormulaPreview();
+    }
+
+    /* --- ADIM 2 FONKSİYONLARI --- */
+    function savePrediction() {
+      const val = parseTR(document.getElementById('input-prediction').value);
+      const msgEl = document.getElementById('prediction-saved-msg');
+      if (isNaN(val) || val <= 0) {
+        msgEl.textContent = 'Lütfen pozitif bir tahmin sayısı gir.';
+        msgEl.className = 'text-xs font-semibold text-rose-600 mt-1.5';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+      state.prediction = val;
+      msgEl.textContent = `✓ Tahminin (${fmtTR(val)} L) kaydedildi! Şimdi "1 L Su Dök" ile test edebilirsin.`;
+      msgEl.className = 'text-xs font-semibold text-emerald-700 mt-1.5';
+      msgEl.classList.remove('hidden');
+    }
+
+    function showStep2CompleteBanner() {
+      const banner = document.getElementById('step2-complete-banner');
+      const text = document.getElementById('step2-complete-text');
+      const vol = getTotalVolume();
+      text.innerHTML = `<strong>${state.containerName}</strong> (${fmtTR(vol)} dm³) tam <strong>${fmtTR(state.waterVolume)} L</strong> su ile doldu! Gözlem tablosuna eklendi.`;
+      banner.classList.remove('hidden');
+    }
+
+    function resetStep2UI() {
+      document.getElementById('input-prediction').value = '';
+      document.getElementById('prediction-saved-msg').classList.add('hidden');
+      document.getElementById('step2-complete-banner').classList.add('hidden');
+    }
+
+    function tryAnotherContainer() {
+      const keys = Object.keys(PRESETS);
+      const currKey = document.getElementById('guided-preset-select').value;
+      const nextKey = keys[(keys.indexOf(currKey) + 1) % keys.length];
+      selectPreset(nextKey);
+      goToStep(1);
+    }
+
+    /* --- ADIM 3 FONKSİYONLARI --- */
+    function selectDiscoveryChoice(choiceNum) {
+      const fb = document.getElementById('discovery-feedback');
+      for (let i = 1; i <= 3; i++) {
+        const el = document.getElementById(`choice-${i}`);
+        el.className = 'text-left p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50 text-xs sm:text-sm font-medium transition';
+      }
+
+      const selectedEl = document.getElementById(`choice-${choiceNum}`);
+      if (choiceNum === 1) {
+        selectedEl.className = 'text-left p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-semibold transition';
+        fb.textContent = '✓ Doğru! Deneylerde gördüğümüz gibi her 1 dm³ hacim tam 1 L su alır.';
+        fb.className = 'text-xs font-semibold p-2.5 rounded-xl bg-emerald-100 text-emerald-800';
+        fb.classList.remove('hidden');
+        document.getElementById('bilgi-kutusu').classList.remove('hidden');
+      } else {
+        selectedEl.className = 'text-left p-2.5 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-900 text-xs sm:text-sm font-medium transition';
+        fb.textContent = '✗ Tekrar düşün! Gözlem tablosundaki Hacim (dm³) ve Kullanılan Su (L) sütunlarını karşılaştır.';
+        fb.className = 'text-xs font-semibold p-2.5 rounded-xl bg-rose-100 text-rose-800';
+        fb.classList.remove('hidden');
+      }
+    }
+
+    function runUnitCubeDemo() {
+      if (state.isPouring) return;
+      selectPreset('birim');
+      state.measured = { a: true, b: true, c: true };
+      state.showRulers = { a: true, b: true, c: true };
+      if (!state.showUnitGrid) toggleUnitGrid();
+      rebuildRulers();
+      updateHUD();
+      showToast('1 dm × 1 dm × 1 dm = 1 dm³ küpe tam 1 L su dökülüyor...', 'info');
+      setTimeout(() => startPour(false), 350);
+    }
+
+    /* --- GÖZLEM TABLOSU --- */
+    function recordObservation() {
+      const vol = getTotalVolume();
+      const entry = {
+        name: state.containerName,
+        dims: `${fmtTR(state.a)}×${fmtTR(state.b)}×${fmtTR(state.c)}`,
+        vol: fmtTR(vol),
+        pred: state.prediction !== null ? fmtTR(state.prediction) : '—',
+        water: fmtTR(state.waterVolume)
+      };
+
+      // Aynı kap + aynı boyut son satırda zaten varsa güncelle
+      const last = state.observations[state.observations.length - 1];
+      if (last && last.name === entry.name && last.dims === entry.dims) {
+        state.observations[state.observations.length - 1] = entry;
+      } else {
+        state.observations.push(entry);
+      }
+      renderObservationTable();
+    }
+
+    function renderObservationTable() {
+      const tbody = document.getElementById('obs-table-body');
+      if (state.observations.length === 0) {
+        tbody.innerHTML = `<tr id="obs-empty-row"><td colspan="5" class="py-4 text-center text-slate-400 italic">Bir kabı tamamen doldurduğunuzda sonuçlar burada listelenir.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.observations.map(row => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-1.5 px-2 font-semibold text-slate-800">${row.name}</td>
+          <td class="py-1.5 px-1.5 text-slate-600">${row.dims}</td>
+          <td class="py-1.5 px-1.5 font-bold text-emerald-700">${row.vol} dm³</td>
+          <td class="py-1.5 px-1.5 font-semibold text-amber-700">${row.pred} L</td>
+          <td class="py-1.5 px-2 font-bold text-sky-700">${row.water} L</td>
+        </tr>
+      `).join('');
+    }
+
+    function clearObservationTable() {
+      state.observations = [];
+      renderObservationTable();
+    }
+
+    /* --- HUD VE MESAJ KUTUSU --- */
+    function updateHUD() {
+      const totalVol = getTotalVolume();
+      const pct = totalVol > 0 ? Math.min(100, (state.waterVolume / totalVol) * 100) : 0;
+
+      document.getElementById('hud-container-name').textContent = state.containerName;
+
+      const showVol = state.mode === 'free' || state.volumeChecked || state.step >= 2;
+      document.getElementById('hud-volume-badge').textContent = showVol ? `${fmtTR(totalVol)} dm³` : '? dm³';
+      document.getElementById('hud-fill-bar').style.width = `${pct}%`;
+      document.getElementById('hud-poured').textContent = `${fmtTR(state.waterVolume)} L`;
+      document.getElementById('hud-bottle-status').textContent = `Şişe: ${fmtTR(state.bottleWater)} L`;
+
+      // Adım 2 & Serbest Mod metrikleri
+      document.getElementById('compare-water').textContent = `${fmtTR(state.waterVolume)} L`;
+      document.getElementById('compare-volume').textContent = `${fmtTR(totalVol)} dm³`;
+      document.getElementById('free-metric-vol').textContent = `${fmtTR(totalVol)} dm³`;
+      document.getElementById('free-metric-water').textContent = `${fmtTR(state.waterVolume)} L`;
+
+      updateButtonsState();
+    }
+
+    function updateButtonsState() {
+      const totalVol = getTotalVolume();
+      const isFull = state.waterVolume >= totalVol - 0.001;
+      document.getElementById('btn-pour-one').disabled = state.isPouring || isFull;
+      document.getElementById('btn-pour-all').disabled = state.isPouring || isFull;
+      document.getElementById('btn-empty').disabled = state.isPouring || state.waterVolume <= 0.001;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('scene-toast');
+      el.textContent = msg;
+      if (type === 'success') {
+        el.className = 'absolute bottom-20 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg border bg-emerald-600 text-white border-emerald-700 text-center max-w-[90%]';
+      } else {
+        el.className = 'absolute bottom-20 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg border bg-slate-800 text-white border-slate-700 text-center max-w-[90%]';
+      }
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
+    }
+
+    /* ============================================================================
+       9. BAŞLATMA
+       ============================================================================ */
+    window.onload = function () {
+      initThreeJS();
+      updateSliderLabels();
+      updateHUD();
+      animate();
+    };
+  </script>
+</body>
+</html>
